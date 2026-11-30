@@ -71,6 +71,9 @@ steps:
              git fetch --no-tags "$$REPO" "$$REF" 2>/dev/null; }; then
           echo "PR #${_PR_NUMBER}: tests related to files changed vs $$BASE (no coverage)"
           npm test -- --ci --maxWorkers=2 --changedSince="origin/$$BASE" --passWithNoTests
+          echo "Repo-wide guard tests (always run)"
+          GUARDS=$$(grep -rlE "git ls-files|readdirSync|globSync|readFileSync|execSync|walk\(" src/__tests__ | tr '\n' ' ')
+          npm test -- --ci --maxWorkers=2 $$GUARDS
         else
           echo "Full suite + coverage thresholds"
           npm test -- --ci --coverage --maxWorkers=2
@@ -100,4 +103,4 @@ options:
   substitutionOption: ALLOW_LOOSE
 
 # Generous but bounded: the suite is ~2,200 tests and a full Next build.
-timeout: 3600s
+timeout: 4500s
